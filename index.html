@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kompyuter tizimlari va Informatika — Super Bellashuv</title>
+<style>
+  :root {
+    --bg: #eef2ff;
+    --bg-grad:
+      radial-gradient(circle at 10% 10%, rgba(59, 130, 246, 0.22) 0%, transparent 40%),
+      radial-gradient(circle at 90% 15%, rgba(244, 63, 94, 0.2) 0%, transparent 40%),
+      radial-gradient(circle at 50% 95%, rgba(168, 85, 247, 0.18) 0%, transparent 45%),
+      #eef2ff;
+    --surface: #ffffff;
+    --surface-subtle: #f8fafc;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --shadow-sm: 0 6px 18px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 14px 34px rgba(15, 23, 42, 0.1);
+    --g1: #2563eb;
+    --g1-grad: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    --g1-soft: rgba(37, 99, 235, 0.11);
+    --g1-border: rgba(37, 99, 235, 0.35);
+    --g2: #e11d48;
+    --g2-grad: linear-gradient(135deg, #f97316 0%, #e11d48 100%);
+    --g2-soft: rgba(225, 29, 72, 0.11);
+    --g2-border: rgba(225, 29, 72, 0.35);
+    --accent-grad: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+    --success: #16a34a;
+    --success-soft: rgba(22, 163, 74, 0.15);
+    --danger: #dc2626;
+    --danger-soft: rgba(220, 38, 38, 0.15);
+    --radius-xl: 22px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 10px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #070b19;
+    --bg-grad: #070b19;
+    --surface: #111827;
+    --surface-subtle: #1e293b;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+    --border: #1f2937;
+    --border-strong: #334155;
+    --g1: #38bdf8;
+    --g1-soft: rgba(56, 189, 248, 0.16);
+    --g1-border: rgba(56, 189, 248, 0.4);
+    --g2: #fb7185;
+    --g2-soft: rgba(251, 113, 133, 0.16);
+    --g2-border: rgba(251, 113, 133, 0.4);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--bg-grad);
+    color: var(--text);
+    padding: 18px 14px 40px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 920px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .brand h1 {
+    font-size: 1.35rem;
+    font-weight: 900;
+  }
+
+  .brand p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .theme-toggle {
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .scoreboard {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .team-box {
+    position: relative;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .team-box.g1 { border-color: var(--g1-border); }
+  .team-box.g2 { border-color: var(--g2-border); }
+
+  .team-box.leader {
+    border-width: 2.5px;
+    box-shadow: var(--shadow-md);
+  }
+  .team-box.g1.leader { border-color: var(--g1); }
+  .team-box.g2.leader { border-color: var(--g2); }
+
+  .crown-pill {
+    display: none;
+    position: absolute;
+    top: -11px;
+    right: 12px;
+    background: #facc15;
+    color: #0f172a;
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+
+  .team-box.leader .crown-pill { display: inline-block; }
+
+  .team-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .team-name { font-weight: 900; font-size: 1rem; }
+  .g1 .team-name { color: var(--g1); }
+  .g2 .team-name { color: var(--g2); }
+
+  .team-count {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .team-score {
+    font-size: 2rem;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .g1 .team-score { color: var(--g1); }
+  .g2 .team-score { color: var(--g2); }
+
+  .battle-bar {
+    height: 10px;
+    width: 100%;
+    background: var(--surface);
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid var(--border);
+    margin-bottom: 18px;
+  }
+
+  .battle-fill-g1 { height: 100%; width: 50%; background: var(--g1-grad); transition: width 0.4s; }
+  .battle-fill-g2 { height: 100%; width: 50%; background: var(--g2-grad); transition: width 0.4s; }
+
+  .panel {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-xl);
+    padding: 22px;
+    box-shadow: var(--shadow-md);
+  }
+
+  .hidden { display: none !important; }
+
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  select, .search-input {
+    background: var(--surface-subtle);
+    color: var(--text);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+  }
+
+  .group-picker {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .group-radio { display: none; }
+
+  .group-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 18px 14px;
+    border-radius: var(--radius-lg);
+    border: 2px solid var(--border-strong);
+    cursor: pointer;
+    font-weight: 800;
+    text-align: center;
+    transition: all 0.2s;
+  }
+
+  .group-label.g1-lbl {
+    background: var(--g1-soft);
+    border-color: var(--g1-border);
+    color: var(--g1);
+  }
+
+  .group-label.g2-lbl {
+    background: var(--g2-soft);
+    border-color: var(--g2-border);
+    color: var(--g2);
+  }
+
+  #grp1:checked + .group-label.g1-lbl {
+    background: var(--g1-grad);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  #grp2:checked + .group-label.g2-lbl {
+    background: var(--g2-grad);
+    color: #fff;
+    border-color: transparent;
+  }
+
+  .form-box {
+    background: var(--surface-subtle);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+  }
+
+  .fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .field input {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .btn {
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 12px 18px;
+    font-size: 0.96rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-start {
+    width: 100%;
+    padding: 14px;
+    font-size: 1.05rem;
+    color: #fff;
+    background: var(--accent-grad);
+  }
+
+  .btn-ghost {
+    background: var(--surface-subtle);
+    color: var(--text);
+    border: 1.5px solid var(--border-strong);
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+
+  .btn-export {
+    background: var(--success-soft);
+    color: var(--success);
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+
+  .btn-clear {
+    background: var(--danger-soft);
+    color: var(--danger);
+    padding: 8px 14px;
+    font-size: 0.88rem;
+  }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .student-chip {
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.9rem;
+    padding: 5px 13px;
+    border-radius: 999px;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: var(--surface-subtle);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--accent-grad);
+    transition: width 0.3s;
+  }
+
+  .q-text {
+    font-size: 1.18rem;
+    font-weight: 800;
+    line-height: 1.45;
+    margin-bottom: 16px;
+  }
+
+  .options-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--surface-subtle);
+    color: var(--text);
+    border: 2px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 13px 15px;
+    font-size: 0.98rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .opt-key {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .opt-btn.is-correct {
+    border-color: var(--success);
+    background: var(--success-soft);
+    font-weight: 800;
+  }
+
+  .opt-btn.is-wrong {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  .quiz-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .result-center { text-align: center; padding: 10px 0; }
+  .big-score { font-size: 3rem; font-weight: 900; color: var(--success); margin: 10px 0; }
+
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  th { background: var(--surface-subtle); color: var(--text-muted); font-size: 0.8rem; }
+
+  @media (max-width: 600px) {
+    .scoreboard, .group-picker, .fields-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>💻 Kompyuter tizimlari va Informatika</h1>
+      <p>Guruhlararo bilim bellashuvi</p>
+    </div>
+    <button type="button" class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">🌙 Qorong'i rejim</button>
+  </header>
+
+  <section class="scoreboard">
+    <div class="team-box g1" id="box-g1">
+      <div class="crown-pill">👑 Peshqadam</div>
+      <div class="team-top">
+        <span class="team-name">🔵 1-GURUH</span>
+        <span class="team-count" id="count-g1">0 qatnashchi</span>
+      </div>
+      <div class="team-score" id="score-g1">0 ball</div>
+    </div>
+
+    <div class="team-box g2" id="box-g2">
+      <div class="crown-pill">👑 Peshqadam</div>
+      <div class="team-top">
+        <span class="team-name">🔴 2-GURUH</span>
+        <span class="team-count" id="count-g2">0 qatnashchi</span>
+      </div>
+      <div class="team-score" id="score-g2">0 ball</div>
+    </div>
+  </section>
+
+  <div class="battle-bar">
+    <div class="battle-fill-g1" id="battle-g1"></div>
+    <div class="battle-fill-g2" id="battle-g2"></div>
+  </div>
+
+  <!-- 1. BOSH SAHIFA -->
+  <main class="panel" id="view-start">
+    <div class="toolbar">
+      <div>
+        <label for="q-count" style="font-weight:700; margin-right:6px;">Savollar soni:</label>
+        <select id="q-count">
+          <option value="10">10 ta savol</option>
+          <option value="15" selected>15 ta savol</option>
+          <option value="25">25 ta savol</option>
+          <option value="50">50 ta savol</option>
+        </select>
+      </div>
+      <button type="button" class="btn btn-ghost" onclick="openTable()">🏆 Natijalar jadvali</button>
+    </div>
+
+    <p style="font-weight:800; text-align:center; margin-bottom:12px;">1. Guruhni tanlang:</p>
+    <div class="group-picker">
+      <div>
+        <input type="radio" name="groupChoice" id="grp1" value="1" class="group-radio" checked>
+        <label for="grp1" class="group-label g1-lbl">🛡️ 1-GURUH</label>
+      </div>
+      <div>
+        <input type="radio" name="groupChoice" id="grp2" value="2" class="group-radio">
+        <label for="grp2" class="group-label g2-lbl">🔥 2-GURUH</label>
+      </div>
+    </div>
+
+    <div class="form-box">
+      <p style="font-weight:800; margin-bottom:12px;">2. Ism va Familiyangizni kiriting:</p>
+      <div class="fields-grid">
+        <div class="field">
+          <label for="inp-name">Ismingiz</label>
+          <input type="text" id="inp-name" placeholder="Masalan: Jasur" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="inp-surname">Familiyangiz</label>
+          <input type="text" id="inp-surname" placeholder="Masalan: Karimov" autocomplete="off">
+        </div>
+      </div>
+      <button type="button" class="btn btn-start" onclick="beginQuiz()">Testni boshlash ▶</button>
+    </div>
+  </main>
+
+  <!-- 2. TEST EKRANI -->
+  <section class="panel hidden" id="view-quiz">
+    <div class="quiz-header">
+      <span class="student-chip" id="quiz-chip">1-guruh • Jasur Karimov</span>
+      <div style="font-weight:800;">
+        Savol: <span id="q-index">1</span> / <span id="q-total">15</span> &nbsp;|&nbsp;
+        Ball: <span id="q-points" style="color:var(--success);">0</span>
+      </div>
+    </div>
+
+    <div class="progress-track">
+      <div class="progress-fill" id="q-progress"></div>
+    </div>
+
+    <h2 class="q-text" id="q-title">Savol...</h2>
+    <div class="options-stack" id="q-options"></div>
+
+    <div class="quiz-bottom">
+      <div id="q-feedback" style="font-weight:800;"></div>
+      <button type="button" class="btn btn-start hidden" id="btn-next-q" style="width:auto; padding:11px 22px;" onclick="goNextQuestion()">Keyingi savol ➡</button>
+    </div>
+  </section>
+
+  <!-- 3. NATIJA EKRANI -->
+  <section class="panel hidden" id="view-result">
+    <div class="result-center">
+      <h2 id="res-fullname">Jasur Karimov</h2>
+      <p id="res-group" style="color:var(--text-muted); font-weight:700;">1-guruh</p>
+      <div class="big-score" id="res-score">14 / 15</div>
+      <p id="res-percent" style="font-weight:800; margin-bottom:20px;">Aniqlik: 93%</p>
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-start" style="width:auto; padding:12px 22px;" onclick="backToStart()">＋ Keyingi o'quvchi</button>
+        <button type="button" class="btn btn-ghost" onclick="openTable()">🏆 Natijalar jadvali</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. JADVAL -->
+  <section class="panel hidden" id="view-table">
+    <div class="toolbar">
+      <h2 style="font-size:1.15rem; font-weight:900;">📊 Natijalar jadvali</h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-export" onclick="downloadCSV()">📥 CSV</button>
+        <button type="button" class="btn btn-clear" onclick="resetRecords()">🗑 Tozalash</button>
+        <button type="button" class="btn btn-ghost" onclick="backToStart()">⬅ Orqaga</button>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+      <select id="filter-group" onchange="renderTable()">
+        <option value="all">Barcha guruhlar</option>
+        <option value="1">1-guruh</option>
+        <option value="2">2-guruh</option>
+      </select>
+      <input type="text" class="search-input" id="search-student" placeholder="Ism/Familiya qidirish..." oninput="renderTable()">
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>№</th><th>Guruh</th><th>F.I.Sh</th><th>Ball</th><th>Foiz</th><th>Vaqt</th></tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+const QUESTIONS_DB = [
+  { q: "Kompyuterning 'miyasi' hisoblanib, barcha hisob-kitob va buyruqlarni bajaruvchi qurilma nima?", a: ["Operativ xotira (RAM)", "Markaziy protsessor (CPU)", "Monitor", "Qattiq disk"], c: 1 },
+  { q: "Kompyuterning barcha ichki qismlari o'rnatiladigan asosiy plata nima deb ataladi?", a: ["Ona plata (Motherboard)", "Videokarta", "Blok pitaniya", "Tarmoq kartasi"], c: 0 },
+  { q: "Kompyuter o'chirilganda ma'lumotlar o'chib ketadigan vaqtinchalik tezkor xotira qaysi?", a: ["Qattiq disk (HDD)", "Flesh-xotira", "Operativ xotira (RAM)", "DVD disk"], c: 2 },
+  { q: "Protsessorning ishlash tezligi qanday birlikda o'lchanadi?", a: ["Megabayt (MB)", "Gigagers (GHz)", "Dyum (inch)", "Piksel"], c: 1 },
+  { q: "Kompyuterni elektr tarmog'iga ulab, ichki qismlarga tok tarqatuvchi qurilma nima?", a: ["Kuler", "Blok pitaniya (PSU)", "Modem", "Skaner"], c: 1 },
+  { q: "Protsessor qizib ketmasligi uchun uning ustiga nima o'rnatiladi?", a: ["Batareyka", "Sovutgich (Kuler va radiator)", "Dinamik", "Kabel"], c: 1 },
+  { q: "O'yinlar va grafik dasturlarda tasvirni ekranga sifatli chiqarish uchun javobgar qurilma qaysi?", a: ["Tovush kartasi", "Videokarta (GPU)", "Tarmoq kartasi", "DVD-ROM"], c: 1 },
+  { q: "Elektr toki to'satdan o'chib qolganda kompyuterni bir necha daqiqa ishlatib turuvchi qurilma nima?", a: ["UPS (Uzluksiz quvvat manbai)", "Blok pitaniya", "Stabilizator", "Printer"], c: 0 },
+  { q: "Noutbuklarni asosiy ajratib turuvchi qulaylik nimada?", a: ["Faqat o'yin o'ynash uchun mo'ljallangan", "Ichki batareyasi bor va ko'tarib yurishga qulay", "Klaviaturasi yo'q", "Internetga ulanmaydi"], c: 1 },
+  { q: "Zamonaviy kompyuter arxitekturasi asoslarini kim ishlab chiqqan?", a: ["Jon fon Neyman", "Isaak Nyuton", "Albert Eynshteyn", "Tomas Edison"], c: 0 },
+  { q: "Kompyuterdagi barcha dasturlar, rasmlar va fayllar doimiy saqlanadigan asosiy qurilma nima?", a: ["Operativ xotira (RAM)", "Qattiq disk (HDD yoki SSD)", "Protsessor", "Kesh-xotira"], c: 1 },
+  { q: "Qaysi xotira qurilmasi an'anaviy qattiq diskka (HDD) nisbatan bir necha barobar tezroq ishlaydi?", a: ["SSD disk", "CD disk", "Disketa", "DVD disk"], c: 0 },
+  { q: "Ma'lumotlarni bir kompyuterdan ikkinchisiga olib o'tish uchun eng ko'p ishlatiladigan kichik qurilma nima?", a: ["Operativ xotira", "USB Fleshka", "Videokarta", "Blok pitaniya"], c: 1 },
+  { q: "Telefon va fotoapparatlarda qo'shimcha xotira sifatida ishlatiladigan kichik karta qanday ataladi?", a: ["SIM karta", "SD (MicroSD) karta", "Wi-Fi karta", "LAN karta"], c: 1 },
+  { q: "Internet orqali fayllarni masofaviy serverlarda saqlash xizmati (masalan, Google Drive) nima deb ataladi?", a: ["Bulutli xotira (Cloud storage)", "Tezkor xotira", "Optik xotira", "Virtual disk"], c: 0 },
+  { q: "Quyidagilardan qaysi biri ma'lumot kiritish (Input) qurilmasi hisoblanadi?", a: ["Monitor", "Printer", "Klaviatura", "Kolonka"], c: 2 },
+  { q: "Qog'ozdagi rasm yoki hujjatni kompyuter xotirasiga elektron ko'rinishda kirituvchi qurilma nima?", a: ["Printer", "Skaner", "Proyektor", "Monitor"], c: 1 },
+  { q: "Kompyuterdagi matn va rasmlarni qog'ozga chop etuvchi qurilma qaysi?", a: ["Skaner", "Printer", "Sichqoncha", "Veb-kamera"], c: 1 },
+  { q: "Ovozli ma'lumotlarni kompyuterga kiritish uchun qaysi qurilmadan foydalaniladi?", a: ["Naushnik", "Kolonka", "Mikrofon", "Printer"], c: 2 },
+  { q: "Tasvirni devorga yoki katta oq ekranga kattalashtirib tushirib beruvchi qurilma nima?", a: ["Monitor", "Proyektor", "Skaner", "Plotter"], c: 1 },
+  { q: "Ham ma'lumot kiritish, ham chiqarish vazifasini bajaruvchi qurilma qaysi?", a: ["Sensorli ekran (Touchscreen)", "Oddiy sichqoncha", "Mikrofon", "Kolonka"], c: 0 },
+  { q: "Monitor ekranining o'lchami qanday birlikda o'lchanadi?", a: ["Santimetr", "Dyum (inch)", "Kilogramm", "Megabayt"], c: 1 },
+  { q: "Monitor ekranidagi tasvirni tashkil etuvchi eng kichik nuqta nima deb ataladi?", a: ["Bit", "Bayt", "Piksel (Pixel)", "Gers"], c: 2 },
+  { q: "Zamonaviy televizor va monitorlarni kompyuterga ulab, ham ovoz, ham sifatli tasvir uzatuvchi kabel qaysi?", a: ["HDMI", "PS/2", "LPT", "Audio kabel"], c: 0 },
+  { q: "Smartfonlar va zamonaviy noutbuklarda keng qo'llaniladigan, ikki tomonlama ulanadigan universal port qaysi?", a: ["VGA", "USB Type-C", "PS/2", "COM"], c: 1 },
+  { q: "Axborotning eng kichik o'lchov birligi nima?", a: ["Bayt", "Bit", "Kilobayt", "Gigabayt"], c: 1 },
+  { q: "1 Bayt necha bitga teng?", a: ["2 bit", "4 bit", "8 bit", "10 bit"], c: 2 },
+  { q: "1 Kilobayt (KB) necha baytga teng?", a: ["100 bayt", "1000 bayt", "1024 bayt", "512 bayt"], c: 2 },
+  { q: "Quyidagi o'lchov birliklaridan eng kattasi qaysi?", a: ["Megabayt (MB)", "Gigabayt (GB)", "Terabayt (TB)", "Kilobayt (KB)"], c: 2 },
+  { q: "Kompyuter barcha ma'lumotlarni qanday sanoq sistemasida qayta ishlaydi?", a: ["O'nlik (0 dan 9 gacha)", "Ikkilik (0 va 1)", "Sakkizlik", "Rim raqamlarida"], c: 1 },
+  { q: "Klaviaturadagi barcha harflarni katta (bosh) harf rejimiga o'tkazuvchi tugma qaysi?", a: ["Tab", "Caps Lock", "Shift", "Esc"], c: 1 },
+  { q: "Matn terishda kursordan chap tomondagi belgini o'chirish tugmasi qaysi?", a: ["Delete", "Backspace", "Enter", "Space"], c: 1 },
+  { q: "Belgilangan fayl yoki matndan nusxa olish (Copy) uchun qaysi tugmalar birikmasi bosiladi?", a: ["Ctrl + V", "Ctrl + C", "Ctrl + X", "Ctrl + Z"], c: 1 },
+  { q: "Nusxa olingan ma'lumotni kerakli joyga qo'yish (Paste) tugmalari qaysi?", a: ["Ctrl + C", "Ctrl + V", "Ctrl + A", "Ctrl + S"], c: 1 },
+  { q: "Oxirgi bajarilgan harakatni bekor qilish (ortga qaytarish) tugmalari qaysi?", a: ["Ctrl + Z", "Ctrl + P", "Alt + F4", "Ctrl + N"], c: 0 },
+  { q: "Kompyuterning barcha qurilmalarini boshqaruvchi asosiy dastur nima deb ataladi?", a: ["Antivirus", "Operatsion tizim (masalan, Windows)", "Brauzer", "O'yin dasturi"], c: 1 },
+  { q: "Quyidagilardan qaysi biri operatsion tizim hisoblanadi?", a: ["Microsoft Word", "Google Chrome", "Windows 10", "Telegram"], c: 2 },
+  { q: "Yangi ulangan printer yoki videokartaning kompyuterda to'g'ri ishlashi uchun qanday dastur o'rnatiladi?", a: ["Antivirus", "Drayver (Driver)", "Arxivator", "Kalkulyator"], c: 1 },
+  { q: "Matnli hujjatlar yaratish va tahrirlash uchun eng mashhur dastur qaysi?", a: ["Microsoft Word", "Microsoft Excel", "Paint", "WinRAR"], c: 0 },
+  { q: "Elektron jadvallar bilan ishlash va murakkab hisob-kitoblar bajarish dasturi qaysi?", a: ["Microsoft PowerPoint", "Microsoft Excel", "Adobe Photoshop", "Notepad"], c: 1 },
+  { q: "Taqdimotlar (slaydlar) tayyorlash uchun qaysi dasturdan foydalaniladi?", a: ["Microsoft Access", "Microsoft PowerPoint", "Microsoft Word", "WinZip"], c: 1 },
+  { q: "Fayl va papkalarni siqib, hajmini kichraytiruvchi (arxivlovchi) dastur qaysi?", a: ["Google Chrome", "WinRAR yoki 7-Zip", "Kaspersky", "VLC Player"], c: 1 },
+  { q: "O'chirilgan fayllar vaqtincha tushadigan Windows tizim papkasi nima deb ataladi?", a: ["Mening kompyuterim", "Savat (Korzina / Recycle Bin)", "Hujjatlar", "Yuklamalar"], c: 1 },
+  { q: "Internet sahifalarini ochish va ko'rish uchun mo'ljallangan dastur nima deb ataladi?", a: ["Antivirus", "Brauzer (Google Chrome, Edge)", "Arxivator", "Drayver"], c: 1 },
+  { q: "Simsiz mahalliy tarmoq texnologiyasi qanday nomlanadi?", a: ["LAN", "Wi-Fi", "USB", "HDMI"], c: 1 },
+  { q: "Bitta bino yoki xona ichidagi kompyuterlarni o'zaro bog'lovchi mahalliy tarmoq qanday ataladi?", a: ["LAN (Local Area Network)", "WAN", "Wi-Fi", "Bluetooth"], c: 0 },
+  { q: "Kompyuterni zararli dasturlardan himoya qiluvchi maxsus dastur nima?", a: ["Arxivator", "Antivirus", "Brauzer", "Grafik muharrir"], c: 1 },
+  { q: "Elektron pochta manzilida albatta qaysi belgi bo'lishi shart?", a: ["#", "$", "@", "&"], c: 2 },
+  { q: "Ijtimoiy tarmoq yoki bank kartasi parollarini aldash yo'li bilan qo'lga kiritishga urinish nima deyiladi?", a: ["Spam", "Fishing (Phishing)", "Formatlash", "Yangilash"], c: 1 },
+  { q: "Xavfsiz va kuchli parol qanday bo'lishi kerak?", a: ["Faqat tug'ilgan yildan iborat", "Faqat 123456 raqamlaridan iborat", "Katta-kichik harflar, raqamlar va maxsus belgilardan iborat kamida 8 ta belgi", "O'z ismingizdan iborat"], c: 2 }
+];
+
+const DATA_KEY = "kt_informatika_bellashuv_v4";
+const THEME_KEY = "kt_informatika_theme_v4";
+
+let deck = [], qPos = 0, points = 0, answered = false;
+let player = { name: "", surname: "", group: 1 };
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  document.getElementById("theme-toggle").textContent = theme === "dark" ? "☀️ Yorug' rejim" : "🌙 Qorong'i rejim";
+  localStorage.setItem(THEME_KEY, theme);
+}
+
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute("data-theme") || "light";
+  applyTheme(cur === "light" ? "dark" : "light");
+}
+
+function loadRecords() {
+  try { return JSON.parse(localStorage.getItem(DATA_KEY) || "[]"); } catch { return []; }
+}
+
+function saveRecords(list) {
+  localStorage.setItem(DATA_KEY, JSON.stringify(list));
+  refreshScoreboard();
+}
+
+function refreshScoreboard() {
+  const list = loadRecords();
+  let s1 = 0, c1 = 0, s2 = 0, c2 = 0;
+  for (const r of list) {
+    if (r.group === 1) { s1 += r.score; c1++; }
+    else if (r.group === 2) { s2 += r.score; c2++; }
+  }
+  document.getElementById("score-g1").textContent = `${s1} ball`;
+  document.getElementById("count-g1").textContent = `${c1} qatnashchi`;
+  document.getElementById("score-g2").textContent = `${s2} ball`;
+  document.getElementById("count-g2").textContent = `${c2} qatnashchi`;
+
+  document.getElementById("box-g1").classList.toggle("leader", s1 > s2);
+  document.getElementById("box-g2").classList.toggle("leader", s2 > s1);
+
+  const total = s1 + s2;
+  const p1 = total === 0 ? 50 : Math.max(8, Math.min(92, Math.round((s1 / total) * 100)));
+  document.getElementById("battle-g1").style.width = `${p1}%`;
+  document.getElementById("battle-g2").style.width = `${100 - p1}%`;
+}
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function beginQuiz() {
+  const name = document.getElementById("inp-name").value.trim();
+  const surname = document.getElementById("inp-surname").value.trim();
+  if (!name || !surname) {
+    alert("Iltimos, ismingiz va familiyangizni kiriting!");
+    return;
+  }
+
+  const grp = parseInt(document.querySelector('input[name="groupChoice"]:checked').value, 10);
+  const limit = parseInt(document.getElementById("q-count").value, 10) || 15;
+
+  deck = shuffle(QUESTIONS_DB).slice(0, limit).map(item => ({
+    q: item.q,
+    opts: shuffle(item.a.map((text, idx) => ({ text, correct: idx === item.c })))
+  }));
+
+  player = { name, surname, group: grp };
+  qPos = 0;
+  points = 0;
+
+  showView("view-quiz");
+  const chip = document.getElementById("quiz-chip");
+  chip.textContent = `${grp}-guruh • ${name} ${surname}`;
+  chip.style.background = grp === 1 ? "var(--g1-grad)" : "var(--g2-grad)";
+  document.getElementById("q-total").textContent = deck.length;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const item = deck[qPos];
+  document.getElementById("q-index").textContent = qPos + 1;
+  document.getElementById("q-points").textContent = points;
+  document.getElementById("q-progress").style.width = `${(qPos / deck.length) * 100}%`;
+  document.getElementById("q-title").textContent = `${qPos + 1}. ${item.q}`;
+  document.getElementById("q-feedback").textContent = "";
+  document.getElementById("btn-next-q").classList.add("hidden");
+
+  const box = document.getElementById("q-options");
+  box.innerHTML = "";
+  const keys = ["A", "B", "C", "D"];
+
+  item.opts.forEach((opt, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "opt-btn";
+    btn.innerHTML = `<span class="opt-key">${keys[i]}</span><span>${opt.text}</span>`;
+    btn.onclick = () => pickAnswer(i, btn);
+    box.appendChild(btn);
+  });
+}
+
+function pickAnswer(idx, btnEl) {
+  if (answered) return;
+  answered = true;
+
+  const item = deck[qPos];
+  const allBtns = document.querySelectorAll(".opt-btn");
+  const fb = document.getElementById("q-feedback");
+
+  allBtns.forEach((b, i) => {
+    b.disabled = true;
+    if (item.opts[i].correct) b.classList.add("is-correct");
+  });
+
+  if (item.opts[idx].correct) {
+    points++;
+    document.getElementById("q-points").textContent = points;
+    fb.textContent = "🔥 To'g'ri javob (+1 ball)";
+    fb.style.color = "var(--success)";
+  } else {
+    btnEl.classList.add("is-wrong");
+    fb.textContent = "💡 Noto'g'ri javob";
+    fb.style.color = "var(--danger)";
+  }
+
+  const nextBtn = document.getElementById("btn-next-q");
+  nextBtn.textContent = qPos === deck.length - 1 ? "Natijani ko'rish 🏆" : "Keyingi savol ➡";
+  nextBtn.classList.remove("hidden");
+}
+
+function goNextQuestion() {
+  if (!answered) return;
+  qPos++;
+  if (qPos < deck.length) renderQuestion();
+  else completeQuiz();
+}
+
+function completeQuiz() {
+  document.getElementById("q-progress").style.width = "100%";
+  const total = deck.length;
+  const pct = Math.round((points / total) * 100);
+  const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+  const list = loadRecords();
+  list.unshift({ id: Date.now(), group: player.group, name: player.name, surname: player.surname, score: points, total, pct, time });
+  saveRecords(list);
+
+  showView("view-result");
+  document.getElementById("res-fullname").textContent = `${player.name} ${player.surname}`;
+  document.getElementById("res-group").textContent = `${player.group}-guruh`;
+  document.getElementById("res-score").textContent = `${points} / ${total}`;
+  document.getElementById("res-percent").textContent = `Aniqlik: ${pct}%`;
+}
+
+function backToStart() {
+  showView("view-start");
+  document.getElementById("inp-name").value = "";
+  document.getElementById("inp-surname").value = "";
+}
+
+function openTable() {
+  showView("view-table");
+  renderTable();
+}
+
+function renderTable() {
+  const list = loadRecords();
+  const grpFilter = document.getElementById("filter-group").value;
+  const q = document.getElementById("search-student").value.trim().toLowerCase();
+
+  const filtered = list.filter(r => {
+    const okGrp = grpFilter === "all" || String(r.group) === grpFilter;
+    const okName = !q || `${r.name} ${r.surname}`.toLowerCase().includes(q);
+    return okGrp && okName;
+  });
+
+  const tbody = document.getElementById("table-body");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:18px; color:var(--text-muted);">Natijalar yo'q</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((r, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td>${r.group}-guruh</td>
+      <td><strong>${r.name} ${r.surname}</strong></td>
+      <td><strong>${r.score}</strong> / ${r.total}</td>
+      <td>${r.pct}%</td>
+      <td>${r.time}</td>
+    </tr>
+  `).join("");
+}
+
+function downloadCSV() {
+  const list = loadRecords();
+  if (!list.length) { alert("Natijalar yo'q!"); return; }
+  let csv = "\uFEFF№;Guruh;Ism;Familiya;Ball;Jami;Foiz;Vaqt\n";
+  list.forEach((r, i) => {
+    csv += `${i + 1};${r.group}-guruh;"${r.name}";"${r.surname}";${r.score};${r.total};${r.pct}%;"${r.time}"\n`;
+  });
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Natijalar.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function resetRecords() {
+  if (!loadRecords().length) return;
+  if (confirm("Barcha natijalar o'chirilsinmi?")) {
+    localStorage.removeItem(DATA_KEY);
+    refreshScoreboard();
+    renderTable();
+  }
+}
+
+function showView(id) {
+  ["view-start", "view-quiz", "view-result", "view-table"].forEach(v => {
+    document.getElementById(v).classList.toggle("hidden", v !== id);
+  });
+}
+
+applyTheme(localStorage.getItem(THEME_KEY) || "light");
+refreshScoreboard();
+</script>
+</body>
+</html>
